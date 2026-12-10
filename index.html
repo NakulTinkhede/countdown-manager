@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <meta name="description" content="A simple, modern countdown manager for your important tasks and events.">
+  <title>Countdown Manager</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css?v=1.4.1">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Countdown Manager home">
+        <span class="brand-mark">⏱</span>
+        <span>countdown<span class="brand-light">.</span></span>
+      </a>
+      <div class="top-actions">
+        <div class="date-time">
+          <span class="today-label" id="todayLabel"></span>
+          <strong class="live-clock" id="liveClock" aria-live="off">--:--:--</strong>
+        </div>
+        <button class="icon-button theme-button" id="themeButton" type="button" title="Switch to dark theme" aria-label="Switch to dark theme">☾</button>
+        <button class="icon-button" id="notifyButton" type="button" title="Enable notifications" aria-label="Enable notifications">♧</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">MAKE EVERY MOMENT COUNT</p>
+          <h1>Your time,<br><span>your priorities.</span></h1>
+          <p class="hero-copy">Keep your important dates close and make every second count.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"><i class="orbit-spark spark-a"></i><i class="orbit-spark spark-b"></i></div>
+          <div class="orbit orbit-two"><i class="orbit-spark spark-c"></i><i class="orbit-spark spark-d"></i><i class="orbit-spark spark-e"></i></div>
+          <div class="hero-clock"><span>◷</span></div>
+        </div>
+      </section>
+
+      <section class="stats-grid" aria-label="Task summary">
+        <article class="stat-card"><span class="stat-icon purple">◷</span><div><strong id="activeCount">0</strong><span>Active timers</span></div></article>
+        <article class="stat-card"><span class="stat-icon green">✓</span><div><strong id="completedCount">0</strong><span>Completed</span></div></article>
+        <article class="stat-card"><span class="stat-icon orange">✦</span><div><strong id="todayCount">0</strong><span>Due today</span></div></article>
+      </section>
+
+      <section class="tasks-section">
+        <div class="section-heading">
+          <div><p class="eyebrow">YOUR SCHEDULE</p><h2>Countdowns</h2></div>
+          <div class="heading-actions">
+            <div class="view-toggle" role="group" aria-label="Task view">
+              <button class="view-button active" id="listViewButton" type="button" aria-pressed="true">☷ List</button>
+              <button class="view-button" id="calendarViewButton" type="button" aria-pressed="false">▦ Calendar</button>
+            </div>
+            <button class="secondary-button selection-toggle" id="selectionModeButton" type="button" aria-pressed="false">Select tasks</button>
+            <button class="primary-button" id="addTaskButton" type="button"><span>＋</span> Add task</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="filter-tabs" role="group" aria-label="Filter tasks">
+            <button class="filter active" data-filter="all" type="button">All</button>
+            <button class="filter" data-filter="active" type="button">Active</button>
+            <button class="filter" data-filter="today" type="button">Due today</button>
+            <button class="filter" data-filter="upcoming" type="button">Upcoming</button>
+            <button class="filter" data-filter="overdue" type="button">Overdue</button>
+            <button class="filter" data-filter="completed" type="button">Completed</button>
+          </div>
+          <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Search tasks..." aria-label="Search tasks"></label>
+        </div>
+        <div class="advanced-toolbar" aria-label="Advanced task controls">
+          <label class="select-filter">Sort by
+            <select id="sortSelect" class="filter-select">
+              <option value="nearest">Nearest deadline</option>
+              <option value="farthest">Farthest deadline</option>
+              <option value="newest">Recently created</option>
+              <option value="oldest">Oldest created</option>
+              <option value="az">Name: A to Z</option>
+            </select>
+          </label>
+          <label class="select-filter">Category
+            <select id="categoryFilter" class="filter-select"><option value="all">All categories</option></select>
+          </label>
+          <button class="text-action clear-filters" id="clearFiltersButton" type="button">Clear filters</button>
+        </div>
+        <section id="bulkToolbar" class="bulk-toolbar" aria-label="Bulk task actions" hidden>
+          <div class="bulk-topline">
+            <strong id="selectionCount">0 selected</strong>
+            <div class="bulk-main-actions">
+              <button class="text-action" id="selectAllButton" type="button">Select all visible</button>
+              <button class="text-action" id="deselectAllButton" type="button">Deselect all</button>
+            </div>
+          </div>
+          <div class="bulk-bottomline">
+            <div class="quick-select-group" aria-label="Quick select by status">
+              <button class="quick-select" data-select-status="active" type="button">Active</button>
+              <button class="quick-select" data-select-status="completed" type="button">Completed</button>
+              <button class="quick-select" data-select-status="due" type="button">Due today</button>
+            </div>
+            <button class="danger-button" id="bulkDeleteButton" type="button" disabled>Delete selected</button>
+          </div>
+          <p class="bulk-hint">Select all applies to the current filtered list. Status shortcuts select matching tasks across all your countdowns.</p>
+        </section>
+        <div id="calendarView" class="calendar-view" hidden>
+          <div class="calendar-toolbar">
+            <div class="calendar-month-nav"><button class="calendar-nav-button" id="calendarPrevButton" type="button" aria-label="Previous month">‹</button><h3 id="calendarMonthLabel">Month Year</h3><button class="calendar-nav-button" id="calendarNextButton" type="button" aria-label="Next month">›</button></div>
+            <button class="text-action" id="calendarTodayButton" type="button">Today</button>
+          </div>
+          <div class="calendar-weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+          <div id="calendarGrid" class="calendar-grid" role="grid" aria-label="Monthly task calendar"></div>
+          <section class="calendar-day-panel"><div class="calendar-day-heading"><h3 id="selectedDateLabel">Tasks for selected date</h3><span id="selectedDateCount">0 tasks</span></div><div id="calendarDayTasks" class="calendar-day-tasks"></div></section>
+        </div>
+        <div id="taskList" class="task-list"></div>
+        <div id="emptyState" class="empty-state">
+          <div class="empty-icon">◷</div>
+          <h3>No countdowns yet</h3>
+          <p>Add your first task and start counting down to something important.</p>
+          <button class="secondary-button" id="emptyAddButton" type="button">＋ Create your first task</button>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>Made to make every moment count.</span><span>Countdown Manager <b>•</b> v1.4.0</span></footer>
+  </div>
+
+  <dialog id="taskDialog" class="task-dialog">
+    <form id="taskForm">
+      <div class="dialog-heading">
+        <div><p class="eyebrow">PLAN A MOMENT</p><h2 id="dialogTitle">Add a countdown</h2></div>
+        <button class="close-button" id="closeDialog" type="button" aria-label="Close">×</button>
+      </div>
+      <input type="hidden" id="taskId">
+      <label class="field-label" for="taskName">Task name <span>*</span></label>
+      <input class="text-field" id="taskName" maxlength="70" required placeholder="e.g. Project submission">
+      <label class="field-label" for="taskDescription">Description <small>Optional</small></label>
+      <textarea class="text-field" id="taskDescription" rows="2" maxlength="180" placeholder="Add a few details..."></textarea>
+      <div class="form-row">
+        <div><label class="field-label" for="taskDateText">Date <span>*</span></label><input id="taskDate" type="hidden"><div class="picker-input-row"><input class="text-field picker-text-input" id="taskDateText" type="text" inputmode="numeric" autocomplete="off" placeholder="DD/MM/YYYY" aria-label="Type date as DD/MM/YYYY"><button class="picker-icon-button" id="datePickerTrigger" type="button" aria-label="Open date calendar">▦</button></div><small class="picker-input-hint">Type DD/MM/YYYY or select from calendar</small></div>
+        <div><label class="field-label" for="taskTimeText">Time <span>*</span></label><input id="taskTime" type="hidden"><div class="picker-input-row"><input class="text-field picker-text-input" id="taskTimeText" type="text" inputmode="text" autocomplete="off" placeholder="HH:MM AM/PM" aria-label="Type time such as 08:30 PM"><button class="picker-icon-button" id="timePickerTrigger" type="button" aria-label="Open analog time picker">◷</button></div><small class="picker-input-hint">Type 08:30 PM or 20:30, or use clock</small></div>
+      </div>
+      <div class="reminder-options">
+        <span class="field-label">Reminders</span>
+        <label><input type="checkbox" id="reminderOneHour" checked> 1 hour before</label>
+        <label><input type="checkbox" id="reminderTenMinutes" checked> 10 minutes before</label>
+        <label><input type="checkbox" id="reminderAtDeadline" checked> At deadline</label>
+      </div>
+      <label class="field-label" for="taskCategory">Category</label>
+      <select class="text-field" id="taskCategory">
+        <option>Personal</option><option>College</option><option>Work</option><option>Event</option><option>Other</option>
+      </select>
+      <p class="form-hint">The date and time use your device's local time zone. Reminders work while the app/browser is allowed to run; fully closed-app delivery needs push-server support.</p>
+      <div class="dialog-actions">
+        <button class="secondary-button" id="cancelDialog" type="button">Cancel</button>
+        <button class="primary-button" type="submit" id="saveTaskButton">Save countdown</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="datePickerDialog" class="picker-dialog date-picker-dialog">
+    <div class="picker-dialog-heading"><div><p class="eyebrow">CHOOSE A DATE</p><h3>Select date</h3></div><button class="close-button" id="closeDatePicker" type="button" aria-label="Close">×</button></div>
+    <div class="calendar-toolbar"><div class="calendar-month-nav"><button class="calendar-nav-button" id="datePrevButton" type="button" aria-label="Previous month">‹</button><h3 id="datePickerMonthLabel">Month Year</h3><button class="calendar-nav-button" id="dateNextButton" type="button" aria-label="Next month">›</button></div><button class="text-action" id="dateTodayButton" type="button">Today</button></div>
+    <div class="calendar-weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div id="datePickerGrid" class="calendar-grid date-picker-grid"></div>
+  </dialog>
+  <dialog id="timePickerDialog" class="picker-dialog time-picker-dialog">
+    <div class="picker-dialog-heading"><div><p class="eyebrow">CHOOSE A TIME</p><h3>Set your time</h3></div><button class="close-button" id="closeTimePicker" type="button" aria-label="Close">×</button></div>
+    <div class="time-picker-preview"><strong id="timePreview">08:30</strong><span id="timePeriodPreview">PM</span></div>
+    <div class="time-step-tabs"><button id="hourStepButton" class="time-step active" type="button">Hour</button><button id="minuteStepButton" class="time-step" type="button">Minute</button><div class="ampm-toggle"><button id="amButton" type="button">AM</button><button id="pmButton" class="active" type="button">PM</button></div></div>
+    <div id="analogClock" class="analog-clock" aria-label="Analog time selector"><div class="clock-hand hour-hand" id="hourHand"></div><div class="clock-hand minute-hand" id="minuteHand"></div><div class="clock-pivot"></div><div id="clockNumbers" class="clock-numbers"></div></div>
+    <p class="time-picker-hint" id="timePickerHint">Select an hour, then choose minutes.</p>
+    <div class="picker-dialog-actions"><button class="secondary-button" id="cancelTimePicker" type="button">Cancel</button><button class="primary-button" id="confirmTimePicker" type="button">Use this time</button></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"><span id="toastMessage"></span><button id="toastAction" type="button" hidden></button></div>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

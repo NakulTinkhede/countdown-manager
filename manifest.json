@@ -1,0 +1,14 @@
+{
+  "name": "Countdown Manager",
+  "short_name": "Countdown",
+  "description": "A modern countdown manager for your important tasks and events.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f8fc",
+  "theme_color": "#f7f8fc",
+  "icons": [
+    {"src":"assets/icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"assets/icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}
+  ]
+}
