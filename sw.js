@@ -1,6 +1,6 @@
-const CACHE_NAME = "countdown-manager-v11";
+const CACHE_NAME = "countdown-manager-v12";
 const APP_SHELL = [
-  "./", "./index.html", "./css/style.css?v=1.4.1", "./js/app.js",
+  "./", "./index.html", "./css/style.css?v=1.4.2", "./js/app.js",
   "./manifest.json", "./assets/icons/icon-192.png", "./assets/icons/icon-512.png"
 ];
 self.addEventListener("install", event => {

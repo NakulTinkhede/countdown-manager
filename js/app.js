@@ -177,6 +177,16 @@ function countdownMarkup(task) {
       `<div class="time-unit"><strong>${pad(value)}</strong><span>${label}</span></div>`).join("")}
   </div>`;
 }
+function updateCountdownDisplays() {
+  const now = Date.now();
+  document.querySelectorAll(".task-card[data-task-id]").forEach(card => {
+    const task = tasks.find(item => String(item.id) === card.dataset.taskId);
+    if (!task || task.completed) return;
+    if (targetDate(task).getTime() <= now) return;
+    const countdown = card.querySelector(".countdown");
+    if (countdown) countdown.outerHTML = countdownMarkup(task);
+  });
+}
 function isSameLocalDay(a, b) {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
@@ -245,7 +255,7 @@ function render() {
     const date = formatDate(deadline);
     const overdue = !task.completed && deadline.getTime() <= now;
     const selected = selectedTaskIds.has(task.id);
-    return `<article class="task-card ${task.completed ? "completed-card" : ""} ${overdue ? "overdue-card" : ""} ${selected ? "selected-card" : ""}">
+    return `<article class="task-card ${task.completed ? "completed-card" : ""} ${overdue ? "overdue-card" : ""} ${selected ? "selected-card" : ""}" data-task-id="${escapeHTML(task.id)}">
       <div class="task-top">
         ${selectionMode ? `<label class="task-select-control" aria-label="Select ${escapeHTML(task.name)}"><input class="task-select-checkbox" type="checkbox" data-select-id="${escapeHTML(task.id)}" ${selected ? "checked" : ""}><span></span></label>` : ""}
         <div class="task-main-content"><h3 class="task-title">${escapeHTML(task.name)}</h3>
@@ -676,5 +686,6 @@ updateNotificationButton();
 updatePickerDisplays();
 setView("list");
 checkDeadlines();
+setInterval(updateCountdownDisplays, 1000);
 setInterval(checkDeadlines, 15000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkDeadlines(); });
