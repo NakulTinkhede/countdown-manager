@@ -1,4 +1,5 @@
 const STORAGE_KEY = "countdown-manager.tasks.v1";
+const DAILY_NOTIFICATION_KEY = "countdown-manager.daily-notifications.v1";
 const $ = (selector) => document.querySelector(selector);
 const taskList = $("#taskList");
 const dialog = $("#taskDialog");
@@ -48,7 +49,10 @@ function loadTasks() {
   } catch { return []; }
 }
 function saveTasks() {
+  const stamp = new Date().toISOString();
+  tasks = tasks.map(task => ({ ...task, updatedAt: stamp }));
   localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  window.CMCloud?.syncTasks(tasks).catch(error => console.warn("Cloud task sync failed:", error));
 }
 function makeId() {
   return window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -90,15 +94,17 @@ function requestNotificationPermission() {
     return;
   }
   if (Notification.permission === "granted") {
-    showAppNotification("Countdown Manager is ready", "Notifications are enabled on this device.", "countdown-test");
-    showToast("Test notification sent.");
+    showAppNotification("Countdown Manager is ready", "Notifications are enabled on this device.", `countdown-test-${Date.now()}`);
+    if (window.CMCloud?.enabled()) window.CMCloud.registerPush().then(() => showToast("Background push is registered on this device.")).catch(error => showToast(error.message));
+    else showToast("Test notification sent. Enable Cloud Sync for closed-app reminders.");
     return;
   }
   Notification.requestPermission().then(permission => {
     updateNotificationButton();
     if (permission === "granted") {
       showToast("Notifications enabled. A test alert is on its way.");
-      showAppNotification("Countdown Manager is ready", "You'll receive your enabled countdown reminders while the app can run.", "countdown-test");
+      showAppNotification("Countdown Manager is ready", "You'll receive your enabled countdown reminders.", `countdown-test-${Date.now()}`);
+      if (window.CMCloud?.enabled()) window.CMCloud.registerPush().catch(error => showToast(error.message));
     } else showToast("Notification permission was not granted.");
   });
 }
@@ -129,6 +135,42 @@ async function showAppNotification(title, body, tag) {
     else new Notification(title, options);
   } catch (error) { console.warn("Could not display notification:", error); }
 }
+function getIndiaDateTimeParts(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+  }).formatToParts(date);
+  return Object.fromEntries(parts.filter(part => part.type !== "literal").map(part => [part.type, part.value]));
+}
+function formatRemainingForNotification(task, now = Date.now()) {
+  const totalSeconds = Math.max(0, Math.floor((targetDate(task).getTime() - now) / 1000));
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return `${days}d ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s remaining`;
+}
+function checkDailyCountdownNotifications(now = new Date()) {
+  // Once cloud push is enabled, the GitHub worker owns the daily schedule to avoid duplicate local + push alerts.
+  if (window.CMCloud?.pushReady()) return;
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const parts = getIndiaDateTimeParts(now);
+  const minuteOfDay = Number(parts.hour) * 60 + Number(parts.minute);
+  // A short catch-up window accommodates delayed 5-minute scheduler runs.
+  if (minuteOfDay < 720 || minuteOfDay >= 735) return;
+  const dateKey = `${parts.year}-${parts.month}-${parts.day}`;
+  let sent = {};
+  try { sent = JSON.parse(localStorage.getItem(DAILY_NOTIFICATION_KEY) || "{}"); } catch { sent = {}; }
+  for (const task of tasks) {
+    if (task.completed || targetDate(task).getTime() <= now.getTime()) continue;
+    if (sent[task.id] === dateKey) continue;
+    sent[task.id] = dateKey;
+    const remaining = formatRemainingForNotification(task, now.getTime());
+    showAppNotification(`Daily countdown: ${task.name}`, remaining, `countdown-daily-${dateKey}-${task.id}`);
+  }
+  localStorage.setItem(DAILY_NOTIFICATION_KEY, JSON.stringify(sent));
+}
+
 function checkDeadlines() {
   const now = Date.now();
   let changed = false;
@@ -146,6 +188,11 @@ function checkDeadlines() {
       }
       continue;
     }
+    if (task.remindOneDay !== false && remaining <= 24 * 60 * 60 * 1000 && remaining > 60 * 60 * 1000 && !task.notifiedOneDay) {
+      task.notifiedOneDay = true;
+      changed = true;
+      showAppNotification("Coming up in 1 day", `${task.name} is scheduled for ${formatDate(new Date(`${task.date}T${task.time}:00`))}.`, `countdown-1d-${task.id}`);
+    }
     if (task.remindOneHour !== false && remaining <= 60 * 60 * 1000 && remaining > 10 * 60 * 1000 && !task.notifiedOneHour) {
       task.notifiedOneHour = true;
       changed = true;
@@ -158,6 +205,7 @@ function checkDeadlines() {
     }
   }
   if (changed) saveTasks();
+  checkDailyCountdownNotifications(new Date(now));
   render();
 }
 function countdownParts(task, now = Date.now()) {
@@ -336,6 +384,7 @@ function removeTasksWithUndo(ids) {
   if (!deleted.length) return;
   lastDeletedTasks = deleted;
   tasks = tasks.filter(task => !idSet.has(task.id));
+  window.CMCloud?.deleteTasks(deleted.map(({task}) => task.id)).catch(error => console.warn("Cloud delete failed:", error));
   deleted.forEach(({task}) => selectedTaskIds.delete(task.id));
   saveTasks();
   render();
@@ -523,6 +572,7 @@ function editTask(id) {
   setTaskDate(task.date);
   setTaskTime(task.time);
   $("#taskCategory").value = task.category;
+  $("#reminderOneDay").checked = task.remindOneDay !== false;
   $("#reminderOneHour").checked = task.remindOneHour !== false;
   $("#reminderTenMinutes").checked = task.remindTenMinutes !== false;
   $("#reminderAtDeadline").checked = task.remindAtDeadline !== false;
@@ -600,12 +650,20 @@ form.addEventListener("submit", event => {
     category: $("#taskCategory").value,
     completed: existing ? !!existing.completed : false,
     notified: existing && existing.date === date && existing.time === time ? !!existing.notified : false,
+    notifiedOneDay: existing && existing.date === date && existing.time === time ? !!existing.notifiedOneDay : false,
     notifiedOneHour: existing && existing.date === date && existing.time === time ? !!existing.notifiedOneHour : false,
     notifiedTenMinutes: existing && existing.date === date && existing.time === time ? !!existing.notifiedTenMinutes : false,
+    remindOneDay: $("#reminderOneDay").checked,
     remindOneHour: $("#reminderOneHour").checked,
     remindTenMinutes: $("#reminderTenMinutes").checked,
     remindAtDeadline: $("#reminderAtDeadline").checked,
-    createdAt: existing?.createdAt || new Date().toISOString()
+    createdAt: existing?.createdAt || new Date().toISOString(),
+    ...(existing && existing.date === date && existing.time === time ? {} : {
+      serverNotifiedOneDay: false,
+      serverNotifiedOneHour: false,
+      serverNotifiedTenMinutes: false,
+      serverNotifiedDeadline: false
+    })
   };
   if (existing) tasks = tasks.map(t => t.id === id ? task : t);
   else tasks.push(task);
@@ -663,6 +721,31 @@ $("#emptyAddButton").addEventListener("click", openNewTask);
 $("#closeDialog").addEventListener("click", () => dialog.close());
 $("#cancelDialog").addEventListener("click", () => dialog.close());
 $("#notifyButton").addEventListener("click", requestNotificationPermission);
+$("#cloudSyncButton").addEventListener("click", async () => {
+  if (!window.CMCloud) { showToast("Cloud module is still loading. Please try again."); return; }
+  if (!window.CMCloud.enabled()) {
+    const accepted = confirm("Enable private cloud sync and background reminders? Your countdown task names, dates, times and reminder settings will be stored in your Firebase account. Continue?");
+    if (!accepted) return;
+    try {
+      tasks = await window.CMCloud.enableCloudSync(tasks);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      showToast("Cloud sync enabled. Your existing tasks have been migrated.");
+      render();
+    } catch (error) {
+      showToast(`Cloud sync could not be enabled: ${error.message}`);
+      return;
+    }
+  }
+  if ("Notification" in window && Notification.permission !== "granted") {
+    const permission = await Notification.requestPermission();
+    updateNotificationButton();
+    if (permission !== "granted") { showToast("Allow notifications to finish background setup."); return; }
+  }
+  try {
+    await window.CMCloud.registerPush();
+    showToast("Cloud sync and push registration are enabled on this device.");
+  } catch (error) { showToast(`Push registration failed: ${error.message}`); }
+});
 $("#themeButton").addEventListener("click", toggleTheme);
 $("#selectionModeButton").addEventListener("click", () => setSelectionMode(!selectionMode));
 $("#selectAllButton").addEventListener("click", selectVisibleTasks);

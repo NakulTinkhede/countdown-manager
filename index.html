@@ -8,7 +8,7 @@
   <title>Countdown Manager</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="assets/icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=1.4.2">
+  <link rel="stylesheet" href="css/style.css?v=1.5.0">
 </head>
 <body>
   <div class="app-shell">
@@ -22,6 +22,7 @@
           <span class="today-label" id="todayLabel"></span>
           <strong class="live-clock" id="liveClock" aria-live="off">--:--:--</strong>
         </div>
+        <button class="icon-button" id="cloudSyncButton" type="button" title="Enable private cloud sync and background reminders" aria-label="Enable cloud sync">☁</button>
         <button class="icon-button theme-button" id="themeButton" type="button" title="Switch to dark theme" aria-label="Switch to dark theme">☾</button>
         <button class="icon-button" id="notifyButton" type="button" title="Enable notifications" aria-label="Enable notifications">♧</button>
       </div>
@@ -122,7 +123,7 @@
       </section>
     </main>
 
-    <footer><span>Made to make every moment count.</span><span>Countdown Manager <b>•</b> v1.4.2</span></footer>
+    <footer><span>Made to make every moment count.</span><span>Countdown Manager <b>•</b> v1.5.0</span></footer>
   </div>
 
   <dialog id="taskDialog" class="task-dialog">
@@ -142,6 +143,7 @@
       </div>
       <div class="reminder-options">
         <span class="field-label">Reminders</span>
+        <label><input type="checkbox" id="reminderOneDay" checked> 1 day before</label>
         <label><input type="checkbox" id="reminderOneHour" checked> 1 hour before</label>
         <label><input type="checkbox" id="reminderTenMinutes" checked> 10 minutes before</label>
         <label><input type="checkbox" id="reminderAtDeadline" checked> At deadline</label>
@@ -150,7 +152,7 @@
       <select class="text-field" id="taskCategory">
         <option>Personal</option><option>College</option><option>Work</option><option>Event</option><option>Other</option>
       </select>
-      <p class="form-hint">The date and time use your device's local time zone. Reminders work while the app/browser is allowed to run; fully closed-app delivery needs push-server support.</p>
+      <p class="form-hint">The date and time use your device's local time zone. Browser reminders run while the app is active. Enable Cloud Sync to register background push reminders on this device.</p>
       <div class="dialog-actions">
         <button class="secondary-button" id="cancelDialog" type="button">Cancel</button>
         <button class="primary-button" type="submit" id="saveTaskButton">Save countdown</button>
@@ -172,5 +174,6 @@
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"><span id="toastMessage"></span><button id="toastAction" type="button" hidden></button></div>
   <script src="js/app.js" defer></script>
+  <script type="module" src="js/firebase-cloud.js"></script>
 </body>
 </html>

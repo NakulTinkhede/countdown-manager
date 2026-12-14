@@ -25,11 +25,42 @@ Then open `http://localhost:8000`.
 ## GitHub Pages
 Publish the repository from the `main` branch and `/ (root)` using GitHub Pages.
 
-## Important notification limitation
-This version does not include a server-side scheduler or configured push backend. Reminders are checked while the app's JavaScript is running. Notifications when the app is completely closed are not guaranteed.
+## Notification behaviour in v1.5.0
+- Per-task reminders: 1 day before, 1 hour before, 10 minutes before, and at the deadline.
+- Daily countdown notification: at 12:00 PM India Standard Time, one separate notification per active, not-yet-due task, with the remaining time captured when sent.
+- Daily notifications use a unique date-and-task notification tag so they do not replace older notifications.
+- Existing task completion and overdue status behaviour is preserved.
+
+## Background delivery architecture
+- The user explicitly enables Cloud Sync from the cloud button in the app. Existing local tasks are merged with cloud tasks; local tasks win on matching IDs.
+- Anonymous Firebase Authentication scopes each user's tasks to their UID.
+- FCM push tokens are stored on `/users/{uid}`; tasks are stored under `/users/{uid}/tasks/{taskId}`.
+- `worker/reminder-worker.mjs` uses Firestore REST and FCM HTTP v1. It does not use a Firebase Admin private key.
+- `.github/workflows/countdown-reminders.yml` runs every five minutes and authenticates with GitHub OIDC / Workload Identity Federation.
+- The worker interprets task dates/times as India Standard Time (IST), matching the configured daily 12 PM schedule.
+- Deploy the rules in `firestore.rules` to Firebase Console → Firestore → Rules before enabling sync.
+- Confirm the Firebase Cloud Messaging API is enabled in Google Cloud. Do not create or upload a service-account JSON key.
+- The repository must contain GitHub Actions secrets `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_SERVICE_ACCOUNT`.
+
+## Important delivery limits
+GitHub scheduled runs can be delayed or dropped during high load. FCM and Android power/network settings can also delay delivery. Daily reminders are attempted around 12 PM IST; the worker accepts a 12:00–12:15 PM catch-up window and sends each task once per IST date. This is best-effort, not an alarm-clock guarantee.
 
 ## Data
 Tasks are stored in browser LocalStorage. They are not automatically synchronized between devices.
 
 ## Version
-**v1.4.2 – Live Countdown Fix**
+**v1.5.0 – Background Notifications, Daily Countdown & Dark Mode Fix**
+
+## Firebase / GitHub setup checklist
+1. In Firebase Authentication, enable Anonymous sign-in.
+2. Deploy `firestore.rules` in Firestore → Rules.
+3. In Google Cloud, ensure **Firebase Cloud Messaging API** is enabled for this project (no billing upgrade is requested by this project).
+4. Confirm the dedicated `countdown-reminder-worker` service account has the Firestore and FCM permissions already configured for this project.
+5. In GitHub repository Settings → Secrets and variables → Actions, add the two secrets already prepared for this repository:
+   - `GCP_WORKLOAD_IDENTITY_PROVIDER`
+   - `GCP_SERVICE_ACCOUNT`
+6. Commit the files on the `main` branch. GitHub Actions → Countdown Manager Reminders → Run workflow can be used for a manual smoke test.
+7. Open the deployed PWA, tap the cloud icon, accept the cloud-sync consent, and allow notifications. The device's FCM registration is then stored under that signed-in user's Firestore document.
+8. Check the Actions run log for a final JSON summary. Never paste or commit either downloaded Firebase Admin SDK private-key JSON file.
+
+**App Check note:** App Check is not enforced by these files because provider registration was left pending. Firestore UID ownership rules are active as a separate access-control layer. Do not enable App Check enforcement until a supported provider has been registered and tested.
