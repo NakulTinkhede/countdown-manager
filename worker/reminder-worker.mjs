@@ -50,9 +50,33 @@ function istParts(date = new Date()) {
   return Object.fromEntries(parts.filter(part => part.type !== "literal").map(part => [part.type, part.value]));
 }
 function parseTaskDeadline(task) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(task.date || "") || !/^\d{2}:\d{2}$/.test(task.time || "")) return NaN;
-  // Task date/time is entered in the user's device zone. The current first release targets IST.
-  return new Date(`${task.date}T${task.time}:00+05:30`).getTime();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(task.date || "")) return NaN;
+
+  const rawTime = String(task.time || "").trim();
+  let hours;
+  let minutes;
+  const twelveHour = rawTime.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  const twentyFourHour = rawTime.match(/^(\d{1,2}):(\d{2})$/);
+
+  if (twelveHour) {
+    hours = Number(twelveHour[1]);
+    minutes = Number(twelveHour[2]);
+    const meridiem = twelveHour[3].toUpperCase();
+    if (hours < 1 || hours > 12 || minutes > 59) return NaN;
+    if (meridiem === "AM") hours = hours === 12 ? 0 : hours;
+    else hours = hours === 12 ? 12 : hours + 12;
+  } else if (twentyFourHour) {
+    hours = Number(twentyFourHour[1]);
+    minutes = Number(twentyFourHour[2]);
+    if (hours > 23 || minutes > 59) return NaN;
+  } else {
+    return NaN;
+  }
+
+  // Firestore may contain either 12-hour values (e.g. "10:00 AM") or 24-hour values ("10:00").
+  // Interpret both as India Standard Time for this release.
+  const normalizedTime = `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+  return new Date(`${task.date}T${normalizedTime}:00+05:30`).getTime();
 }
 function remainingText(ms) {
   const total = Math.max(0, Math.floor(ms / 1000));
