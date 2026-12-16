@@ -36,6 +36,7 @@ Publish the repository from the `main` branch and `/ (root)` using GitHub Pages.
 - Anonymous Firebase Authentication scopes each user's tasks to their UID.
 - FCM push tokens are stored on `/users/{uid}`; tasks are stored under `/users/{uid}/tasks/{taskId}`.
 - `worker/reminder-worker.mjs` uses Firestore REST and FCM HTTP v1. It does not use a Firebase Admin private key.
+- `sw.js` handles FCM data-only `push` events directly and displays notifications without starting the app page.
 - `.github/workflows/countdown-reminders.yml` runs every five minutes and authenticates with GitHub OIDC / Workload Identity Federation.
 - The worker interprets task dates/times as India Standard Time (IST), matching the configured daily 12 PM schedule.
 - Deploy the rules in `firestore.rules` to Firebase Console → Firestore → Rules before enabling sync.
