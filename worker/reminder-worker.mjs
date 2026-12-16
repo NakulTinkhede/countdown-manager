@@ -114,7 +114,7 @@ async function sendPush(token, title, body, tag) {
       message: {
         token,
         data: { title, body, tag, url: "./" },
-        webpush: { headers: { TTL: "1800", Urgency: "normal" } }
+        webpush: { headers: { TTL: "3600", Urgency: "high" } }
       }
     })
   });
@@ -122,6 +122,7 @@ async function sendPush(token, title, body, tag) {
 async function notifyTask(tokens, title, body, tag) {
   const results = await Promise.allSettled(tokens.map(token => sendPush(token, title, body, tag)));
   const failures = results.filter(result => result.status === "rejected");
+  for (const failure of failures) console.error("FCM send failed:", String(failure.reason?.message || failure.reason).slice(0, 400));
   if (failures.length === results.length && failures.length) throw failures[0].reason;
   return results.length - failures.length;
 }
@@ -158,7 +159,7 @@ for (const row of rows) {
     }
 
     // Reminder flags are respected. Each stage has its own server-side once-only marker.
-    if (remaining <= 0 && task.remindAtDeadline !== false && task.serverNotifiedDeadline !== true && task.notified !== true) {
+    if (remaining <= 0 && remaining >= -6 * 60 * 60 * 1000 && task.remindAtDeadline !== false && task.serverNotifiedDeadline !== true && task.notified !== true) {
       const delivered = await notifyTask(tokens, "Countdown deadline reached", `${titleBase} is now overdue.`, `countdown-deadline-${task.id}`);
       if (delivered) { updates.serverNotifiedDeadline = true; sent += delivered; }
     } else if (remaining > 0 && remaining <= 10 * 60 * 1000 && task.remindTenMinutes !== false && task.serverNotifiedTenMinutes !== true && task.notifiedTenMinutes !== true) {

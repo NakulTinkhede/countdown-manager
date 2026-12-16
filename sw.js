@@ -3,23 +3,31 @@ const APP_SHELL = [
   "./", "./index.html", "./css/style.css?v=1.5.0", "./js/app.js", "./js/firebase-cloud.js",
   "./manifest.json", "./assets/icons/icon-192.png", "./assets/icons/icon-512.png"
 ];
+
+/*
+ * Background push handler (no Firebase SDK needed in the service worker).
+ * FCM delivers a standard Web Push message. The page-side getToken() only needs
+ * this service worker's registration; it does not need firebase-messaging-compat here.
+ * This removes the silent failure point where importScripts() could throw and push died.
+ */
 self.addEventListener("push", event => {
-  let payload;
-  try {
-    payload = event.data?.json() || {};
-  } catch (error) {
-    console.error("Could not parse background push payload:", error);
-    return;
-  }
-  const data = payload.data || payload;
-  event.waitUntil(self.registration.showNotification(data.title || "Countdown Manager", {
-    body: data.body || "You have a countdown reminder.",
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; }
+  catch (e) { payload = { data: { body: event.data ? event.data.text() : "" } }; }
+
+  const data = payload.data || {};
+  const notif = payload.notification || {};
+  const title = data.title || notif.title || "Countdown Manager";
+  const options = {
+    body: data.body || notif.body || "You have a countdown reminder.",
     icon: "./assets/icons/icon-192.png",
     badge: "./assets/icons/icon-192.png",
     tag: data.tag || `countdown-push-${Date.now()}`,
     renotify: false,
     data: { url: data.url || "./" }
-  }));
+  };
+  // Chrome requires a visible notification for every push, so always show one.
+  event.waitUntil(self.registration.showNotification(title, options));
 });
 
 self.addEventListener("install", event => {
