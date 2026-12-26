@@ -66,9 +66,46 @@ async function deleteTasks(taskIds = []) {
   const user = await ensureUser();
   await Promise.all(taskIds.map(id => deleteDoc(taskRef(user.uid, id))));
 }
+async function flushPushReceipts(user) {
+  if (!("indexedDB" in window)) return 0;
+  const receipts = await new Promise((resolve, reject) => {
+    const request = indexedDB.open("countdown-manager-push", 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("receipts", { keyPath: "eventId_deviceKey" });
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction("receipts", "readonly");
+      const get = tx.objectStore("receipts").getAll();
+      get.onsuccess = () => { const rows = get.result || []; db.close(); resolve(rows); };
+      get.onerror = () => { db.close(); reject(get.error); };
+    };
+  });
+  let synced = 0;
+  for (const receipt of receipts) {
+    try {
+      await setDoc(taskRef(user.uid, receipt.taskId), {
+        serverReminderAcks: arrayUnion({ eventId: receipt.eventId, deviceKey: receipt.deviceKey, receivedAt: receipt.receivedAt })
+      }, { merge: true });
+      await new Promise((resolve, reject) => {
+        const request = indexedDB.open("countdown-manager-push", 1);
+        request.onsuccess = () => {
+          const db = request.result, tx = db.transaction("receipts", "readwrite");
+          tx.objectStore("receipts").delete(receipt.eventId_deviceKey);
+          tx.oncomplete = () => { db.close(); resolve(); };
+          tx.onerror = () => { db.close(); reject(tx.error); };
+        };
+        request.onerror = () => reject(request.error);
+      });
+      synced++;
+    } catch (error) { console.warn("Could not sync a background push receipt:", error); }
+  }
+  return synced;
+}
+
 async function registerPush() {
   if (Notification.permission !== "granted") throw new Error("Notification permission is not granted.");
   const user = await ensureUser();
+  await flushPushReceipts(user);
   if (!(await isSupported())) throw new Error("Firebase Messaging is not supported in this browser.");
   if (!messagingPromise) messagingPromise = Promise.resolve(getMessaging(app));
   const messaging = await messagingPromise;
@@ -87,6 +124,12 @@ async function registerPush() {
       tag: payload.data?.tag || `countdown-foreground-${Date.now()}`,
       renotify: false,
       data: { url: payload.data?.url || "./" }
+    }).then(async () => {
+      const data = payload.data || {};
+      if (data.eventId && data.taskId && data.deviceKey) {
+        try { await setDoc(taskRef(user.uid, data.taskId), { serverReminderAcks: arrayUnion({ eventId: data.eventId, deviceKey: data.deviceKey, receivedAt: new Date().toISOString() }) }, { merge: true }); }
+        catch (error) { console.warn("Could not sync foreground push receipt:", error); }
+      }
     });
   });
   return true;
