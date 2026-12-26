@@ -8,6 +8,8 @@ let tasks = loadTasks();
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
+  const themeMeta = document.getElementById("themeColorMeta");
+  if (themeMeta) themeMeta.setAttribute("content", theme === "dark" ? "#151522" : "#f7f8fc");
   localStorage.setItem("countdown-manager.theme", theme);
   const button = $("#themeButton");
   const isDark = theme === "dark";
@@ -28,6 +30,9 @@ function updateLiveClock() {
   }).format(now);
 }
 applyTheme(localStorage.getItem("countdown-manager.theme") || "light");
+const APP_VERSION = document.querySelector('meta[name="app-version"]')?.content || "1.5.2";
+const splashVersion = document.getElementById("splashVersion");
+if (splashVersion) splashVersion.textContent = `v${APP_VERSION}`;
 updateLiveClock();
 setInterval(updateLiveClock, 1000);
 let activeFilter = "all";
@@ -772,3 +777,16 @@ checkDeadlines();
 setInterval(updateCountdownDisplays, 1000);
 setInterval(checkDeadlines, 15000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkDeadlines(); });
+
+
+// v1.5.2: keep the splash visible briefly, then reveal the initialized app.
+(function finishSplashScreen() {
+  const splash = document.getElementById("appSplash");
+  if (!splash) return;
+  const reveal = () => {
+    splash.classList.add("is-hidden");
+    document.body.classList.remove("splash-active");
+    window.setTimeout(() => splash.remove(), 400);
+  };
+  window.setTimeout(reveal, 1250);
+})();

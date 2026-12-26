@@ -3,14 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f8fc">
+  <meta name="theme-color" content="#f7f8fc" id="themeColorMeta">
+  <meta name="app-version" content="1.5.2">
   <meta name="description" content="A simple, modern countdown manager for your important tasks and events.">
   <title>Countdown Manager</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="assets/icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=1.5.1">
+  <link rel="stylesheet" href="css/style.css?v=1.5.2">
+  <script>
+    (function () {
+      try { document.documentElement.dataset.theme = localStorage.getItem("countdown-manager.theme") || "light"; }
+      catch (_) { document.documentElement.dataset.theme = "light"; }
+    })();
+  </script>
 </head>
-<body>
+<body class="splash-active">
+  <div id="appSplash" class="app-splash" role="status" aria-label="Loading Countdown Manager">
+    <div class="splash-content">
+      <div class="splash-clock" aria-hidden="true">
+        <span class="splash-hand splash-hour"></span>
+        <span class="splash-hand splash-minute"></span>
+        <span class="splash-hand splash-second"></span>
+        <span class="splash-pivot"></span>
+      </div>
+      <h1 class="splash-title">Countdown Manager</h1>
+      <p class="splash-tagline">Every Second Counts.</p>
+      <div class="splash-loading" aria-live="polite">
+        <span class="splash-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <p>Loading your countdowns...</p>
+      </div>
+      <p class="splash-version">Version <span id="splashVersion">v1.5.2</span></p>
+    </div>
+  </div>
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="#" aria-label="Countdown Manager home">
@@ -123,7 +147,7 @@
       </section>
     </main>
 
-    <footer><span>Made to make every moment count.</span><span>Countdown Manager <b>•</b> v1.5.1</span></footer>
+    <footer><span>Made to make every moment count.</span><span>Countdown Manager <b>•</b> v1.5.2</span></footer>
   </div>
 
   <dialog id="taskDialog" class="task-dialog">

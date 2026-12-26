@@ -25,7 +25,7 @@ Then open `http://localhost:8000`.
 ## GitHub Pages
 Publish the repository from the `main` branch and `/ (root)` using GitHub Pages.
 
-## Notification behaviour in v1.5.1
+## Notification behaviour in v1.5.2
 - Per-task reminders: 1 day before, 1 hour before, 10 minutes before, and at the deadline.
 - Daily countdown notification: after 12:00 PM India Standard Time, one separate notification per active, not-yet-due task, with the remaining time captured when the worker first queues it (subject to the five-minute schedule).
 - Daily notifications use a unique date-and-task notification tag so they do not replace older notifications.
@@ -49,7 +49,7 @@ GitHub scheduled runs can be delayed or dropped during high load. FCM and Androi
 Tasks are stored in browser LocalStorage. They are not automatically synchronized between devices.
 
 ## Version
-**v1.5.1 – Notification Retry & Recovery**
+**v1.5.2 – Notification Retry & Recovery**
 
 ## Firebase / GitHub setup checklist
 1. In Firebase Authentication, enable Anonymous sign-in.
@@ -66,7 +66,7 @@ Tasks are stored in browser LocalStorage. They are not automatically synchronize
 **App Check note:** App Check is not enforced by these files because provider registration was left pending. Firestore UID ownership rules are active as a separate access-control layer. Do not enable App Check enforcement until a supported provider has been registered and tested.
 
 
-## v1.5.1 notification reliability update
+## v1.5.2 notification reliability update
 
 - The GitHub Actions worker checks pending reminder events every five minutes.
 - Each reminder event has a stable ID and notification tag to reduce duplicate alerts.

@@ -238,3 +238,54 @@ button:focus-visible{outline:3px solid #a99fff;outline-offset:3px}
 :root[data-theme="dark"] .task-footer{border-top-color:var(--line)}
 :root[data-theme="dark"] .empty-icon{background:#383451}
 :root[data-theme="dark"] footer{border-top-color:var(--line)}
+
+
+/* v1.5.2 Android-first animated splash screen */
+.app-splash{
+  position:fixed;inset:0;z-index:9999;display:grid;place-items:center;
+  padding:28px;background:#f7f8fc;color:#202238;
+  opacity:1;visibility:visible;transition:opacity .35s ease,visibility .35s ease;
+}
+:root[data-theme="dark"] .app-splash{background:#151522;color:#f0efff}
+.app-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+body.splash-active{overflow:hidden}
+body.splash-active .app-shell{visibility:hidden}
+.splash-content{width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;transform:translateY(-2vh)}
+.splash-clock{
+  width:116px;height:116px;position:relative;border:3px solid #7565e8;border-radius:50%;
+  background:linear-gradient(145deg,#f0edff,#e9f5ff);
+  box-shadow:0 12px 34px rgba(117,101,232,.16),inset 0 0 0 7px rgba(117,101,232,.07);
+  margin-bottom:30px;
+}
+:root[data-theme="dark"] .splash-clock{
+  border-color:#a296ff;background:linear-gradient(145deg,#292544,#202c3c);
+  box-shadow:0 12px 34px rgba(0,0,0,.24),inset 0 0 0 7px rgba(162,150,255,.09);
+}
+.splash-clock:before,.splash-clock:after{content:"";position:absolute;left:50%;top:7px;width:3px;height:8px;border-radius:3px;background:#7565e8;transform:translateX(-50%)}
+.splash-clock:after{top:auto;bottom:7px}
+:root[data-theme="dark"] .splash-clock:before,:root[data-theme="dark"] .splash-clock:after{background:#b9b0ff}
+.splash-hand{position:absolute;left:50%;bottom:50%;display:block;transform-origin:50% 100%;border-radius:5px}
+.splash-hour{width:4px;height:27px;background:#33305d;transform:translateX(-50%) rotate(35deg)}
+.splash-minute{width:3px;height:37px;background:#7565e8;transform:translateX(-50%) rotate(210deg)}
+.splash-second{width:2px;height:43px;background:#e39b55;transform:translateX(-50%);animation:splash-second-tick 60s steps(60,end) infinite}
+:root[data-theme="dark"] .splash-hour{background:#f0efff}
+:root[data-theme="dark"] .splash-minute{background:#b9b0ff}
+.splash-pivot{position:absolute;left:50%;top:50%;width:9px;height:9px;border:2px solid #fff;border-radius:50%;background:#7565e8;transform:translate(-50%,-50%);z-index:2}
+.splash-title{font:800 25px Manrope,sans-serif;letter-spacing:-.8px;margin:0;color:inherit}
+.splash-tagline{font-size:13px;color:#85879b;margin:8px 0 0;letter-spacing:.2px}
+:root[data-theme="dark"] .splash-tagline{color:#a3a2b8}
+.splash-loading{margin-top:48px;display:flex;flex-direction:column;align-items:center;gap:13px}
+.splash-dots{height:9px;display:flex;align-items:center;gap:7px}
+.splash-dots i{width:7px;height:7px;border-radius:50%;background:#7565e8;opacity:.25;animation:splash-dot-pulse 1.05s ease-in-out infinite}
+.splash-dots i:nth-child(2){animation-delay:.18s}
+.splash-dots i:nth-child(3){animation-delay:.36s}
+:root[data-theme="dark"] .splash-dots i{background:#a296ff}
+.splash-loading p{font-size:13px;font-weight:600;letter-spacing:.1px;margin:0;color:inherit}
+.splash-version{font-size:11px;color:#9999ad;margin:20px 0 0}
+:root[data-theme="dark"] .splash-version{color:#85859d}
+@keyframes splash-second-tick{from{transform:translateX(-50%) rotate(0)}to{transform:translateX(-50%) rotate(360deg)}}
+@keyframes splash-dot-pulse{0%,80%,100%{opacity:.22;transform:scale(.72)}35%{opacity:1;transform:scale(1.18)}}
+@media(prefers-reduced-motion:reduce){
+ .splash-second,.splash-dots i{animation:none!important}
+ .app-splash{transition:none}
+}

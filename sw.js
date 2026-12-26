@@ -1,6 +1,6 @@
-const CACHE_NAME = "countdown-manager-v151";
+const CACHE_NAME = "countdown-manager-v152";
 const APP_SHELL = [
-  "./", "./index.html", "./css/style.css?v=1.5.1", "./js/app.js", "./js/firebase-cloud.js",
+  "./", "./index.html", "./css/style.css?v=1.5.2", "./js/app.js", "./js/firebase-cloud.js",
   "./manifest.json", "./assets/icons/icon-192.png", "./assets/icons/icon-512.png"
 ];
 // Firebase Cloud Messaging background handler. The app shell remains usable if the CDN is unavailable.
