@@ -84,3 +84,10 @@ Tasks are stored in browser LocalStorage. They are not automatically synchronize
 5. Run the GitHub Actions workflow manually once to verify the worker logs.
 
 Existing tasks are not migrated or overwritten by this update. New server fields are added only as reminders are queued and processed.
+
+
+## v1.5.3 UI polish
+
+- Fixed Android/Chromium search input autofill styling so the field follows the selected light or dark theme instead of showing a yellow autofill tint.
+- Added a gentle pulse to the green live-status dot beside “Counting down” on every active task.
+- Respects the device's reduced-motion accessibility preference.

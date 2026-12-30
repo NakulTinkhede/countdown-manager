@@ -30,7 +30,7 @@ function updateLiveClock() {
   }).format(now);
 }
 applyTheme(localStorage.getItem("countdown-manager.theme") || "light");
-const APP_VERSION = document.querySelector('meta[name="app-version"]')?.content || "1.5.2";
+const APP_VERSION = document.querySelector('meta[name="app-version"]')?.content || "1.5.3";
 const splashVersion = document.getElementById("splashVersion");
 if (splashVersion) splashVersion.textContent = `v${APP_VERSION}`;
 updateLiveClock();
@@ -319,7 +319,7 @@ function render() {
       <p class="deadline">◷ &nbsp;${escapeHTML(date)}</p>
       ${task.completed ? `<p class="completed-label">✓ &nbsp;Task marked as completed</p>` : overdue ? `<p class="overdue-label">! &nbsp;Deadline passed — mark complete when finished</p>` : countdownMarkup(task)}
       <div class="task-footer">
-        <span class="status ${overdue ? "overdue-status" : ""}">${task.completed ? "Completed" : overdue ? "Overdue" : "● Counting down"}</span>
+        <span class="status ${overdue ? "overdue-status" : ""}">${task.completed ? "Completed" : overdue ? "Overdue" : '<span class="active-status-dot" aria-hidden="true"></span><span>Counting down</span>'}</span>
         <div class="task-actions">
           <button class="small-action" data-action="toggle-complete" data-id="${escapeHTML(task.id)}" type="button">${task.completed ? "Reopen" : "Mark complete"}</button>
           ${!task.completed ? `<button class="small-action" data-action="edit" data-id="${escapeHTML(task.id)}" type="button">Edit</button>` : ""}
