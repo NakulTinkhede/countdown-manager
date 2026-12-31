@@ -105,3 +105,12 @@ Existing tasks are not migrated or overwritten by this update. New server fields
 - Replaced the Android native filter popups for Sort by and Category with custom accessible dropdown menus.
 - Dropdown surfaces, text, selected states, borders, and hover/focus states follow the app's light/dark theme.
 - Existing filter values and sorting/category logic remain backed by the original select controls.
+
+
+## v1.5.6 dropdown option icons
+
+- Added compact theme-matched icons to the Sort by and Category dropdown options.
+- Added the selected option's icon to each dropdown trigger.
+- Sort icons distinguish deadline order, creation recency, and alphabetical sorting.
+- Category icons distinguish All categories, College, Personal, Other, and custom categories.
+- Icons use existing theme tokens and preserve the current filtering and sorting behaviour.

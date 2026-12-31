@@ -314,14 +314,18 @@ body.splash-active .app-shell{visibility:hidden}
 }
 .theme-select{position:relative;display:inline-flex;min-width:0;max-width:190px;width:100%;font:600 11px 'DM Sans',sans-serif}
 .theme-select-trigger{
-  width:100%;min-height:35px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  width:100%;min-height:35px;display:flex;align-items:center;justify-content:flex-start;gap:9px;
   padding:7px 10px;border:1px solid var(--line);border-radius:9px;
   background:var(--input);color:var(--ink);font:inherit;text-align:left;cursor:pointer;
   transition:border-color .18s ease,background .18s ease,box-shadow .18s ease;
 }
 .theme-select-trigger:hover,.theme-select.open .theme-select-trigger{border-color:#a99fff}
 .theme-select-trigger:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
-.theme-select-trigger .theme-select-chevron{flex:0 0 auto;color:var(--muted);transition:transform .18s ease}
+.theme-select-trigger .theme-select-chevron{flex:0 0 auto;margin-left:auto;color:var(--muted);transition:transform .18s ease}
+.theme-select-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.theme-select-icon{width:25px;height:25px;flex:0 0 25px;display:inline-grid;place-items:center;border-radius:8px;background:var(--soft);color:var(--purple);font-size:12px;font-weight:800;line-height:1;letter-spacing:-.04em}
+.theme-select-option-content{display:flex;align-items:center;gap:10px;min-width:0}
+.theme-select-option-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .theme-select.open .theme-select-chevron{transform:rotate(180deg)}
 .theme-select-menu{
   position:absolute;z-index:50;left:0;right:0;top:calc(100% + 6px);
@@ -334,7 +338,7 @@ body.splash-active .app-shell{visibility:hidden}
 .theme-select.open .theme-select-menu{opacity:1;visibility:visible;transform:translateY(0)}
 .theme-select-option{
   display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
-  min-height:38px;padding:8px 10px;border:0;border-radius:8px;
+  min-height:42px;padding:8px 10px;border:0;border-radius:8px;
   background:transparent;color:var(--ink);font:500 11px 'DM Sans',sans-serif;text-align:left;cursor:pointer;
 }
 .theme-select-option:hover{background:var(--soft)}

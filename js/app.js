@@ -273,6 +273,28 @@ function getVisibleTasks() {
   });
 }
 
+function themeSelectIcon(select, option) {
+  const value = String(option?.value || "").toLowerCase();
+  const text = String(option?.textContent || "").trim().toLowerCase();
+  if (select.id === "sortSelect") {
+    const icons = {
+      nearest: "◷",
+      farthest: "◴",
+      newest: "✦",
+      oldest: "◌",
+      az: "Aa"
+    };
+    return icons[value] || "↕";
+  }
+  if (select.id === "categoryFilter") {
+    if (value === "all") return "▦";
+    if (value === "college" || text === "college") return "▤";
+    if (value === "personal" || text === "personal") return "♙";
+    if (value === "other" || text === "other") return "◇";
+    return "◆";
+  }
+  return "•";
+}
 function setupThemeSelect(select) {
   if (!select || select.dataset.themeSelectReady === "true") return;
   select.dataset.themeSelectReady = "true";
@@ -287,12 +309,16 @@ function setupThemeSelect(select) {
   trigger.className = "theme-select-trigger";
   trigger.setAttribute("aria-haspopup","listbox");
   trigger.setAttribute("aria-expanded","false");
+  const triggerIcon = document.createElement("span");
+  triggerIcon.className = "theme-select-icon";
+  triggerIcon.setAttribute("aria-hidden","true");
   const label = document.createElement("span");
+  label.className = "theme-select-label";
   const chevron = document.createElement("span");
   chevron.className = "theme-select-chevron";
   chevron.setAttribute("aria-hidden","true");
   chevron.textContent = "⌄";
-  trigger.append(label,chevron);
+  trigger.append(triggerIcon,label,chevron);
 
   const menu = document.createElement("div");
   menu.className = "theme-select-menu";
@@ -306,6 +332,7 @@ function setupThemeSelect(select) {
   }
   function refresh() {
     const selected = [...select.options].find(option => option.value === select.value) || select.options[0];
+    triggerIcon.textContent = themeSelectIcon(select, selected);
     label.textContent = selected ? selected.textContent : "";
     menu.innerHTML = "";
     [...select.options].forEach(option => {
@@ -314,13 +341,21 @@ function setupThemeSelect(select) {
       item.className = "theme-select-option";
       item.setAttribute("role","option");
       item.setAttribute("aria-selected",String(option.value === select.value));
+      const icon = document.createElement("span");
+      icon.className = "theme-select-icon";
+      icon.setAttribute("aria-hidden","true");
+      icon.textContent = themeSelectIcon(select, option);
       const name = document.createElement("span");
+      name.className = "theme-select-option-label";
       name.textContent = option.textContent;
+      const content = document.createElement("span");
+      content.className = "theme-select-option-content";
+      content.append(icon,name);
       const check = document.createElement("span");
       check.className = "option-check";
       check.textContent = "✓";
       check.setAttribute("aria-hidden","true");
-      item.append(name,check);
+      item.append(content,check);
       item.addEventListener("click",() => {
         select.value = option.value;
         select.dispatchEvent(new Event("change",{bubbles:true}));
