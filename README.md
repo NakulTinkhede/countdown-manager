@@ -91,3 +91,10 @@ Existing tasks are not migrated or overwritten by this update. New server fields
 - Fixed Android/Chromium search input autofill styling so the field follows the selected light or dark theme instead of showing a yellow autofill tint.
 - Added a gentle pulse to the green live-status dot beside “Counting down” on every active task.
 - Respects the device's reduced-motion accessibility preference.
+
+
+## v1.5.4 time picker and status spacing
+
+- Corrected the hour dial layout so 12 sits at the top centre, followed clockwise by 1 through 11.
+- Kept the minute dial positions unchanged, with 00 at the top and five-minute increments clockwise.
+- Added breathing room between the active green status dot and the “Counting down” label.

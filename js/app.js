@@ -587,7 +587,7 @@ function editTask(id) {
 }
 function renderClockDial() {
   const isHour = timePickerState.step === "hour";
-  const numbers = isHour ? Array.from({length:12},(_,i)=>i+1) : Array.from({length:12},(_,i)=>i*5);
+  const numbers = isHour ? [12,1,2,3,4,5,6,7,8,9,10,11] : Array.from({length:12},(_,i)=>i*5);
   const current = isHour ? timePickerState.hour : timePickerState.minute;
   $("#clockNumbers").innerHTML = numbers.map((number,index)=>{
     const angle = index * 30;
