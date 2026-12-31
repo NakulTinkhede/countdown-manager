@@ -272,18 +272,109 @@ function getVisibleTasks() {
     return dateDiff;
   });
 }
+
+function setupThemeSelect(select) {
+  if (!select || select.dataset.themeSelectReady === "true") return;
+  select.dataset.themeSelectReady = "true";
+  select.classList.add("filter-select-native");
+  select.setAttribute("aria-hidden","true");
+  select.tabIndex = -1;
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "theme-select";
+  const trigger = document.createElement("button");
+  trigger.type = "button";
+  trigger.className = "theme-select-trigger";
+  trigger.setAttribute("aria-haspopup","listbox");
+  trigger.setAttribute("aria-expanded","false");
+  const label = document.createElement("span");
+  const chevron = document.createElement("span");
+  chevron.className = "theme-select-chevron";
+  chevron.setAttribute("aria-hidden","true");
+  chevron.textContent = "⌄";
+  trigger.append(label,chevron);
+
+  const menu = document.createElement("div");
+  menu.className = "theme-select-menu";
+  menu.setAttribute("role","listbox");
+  wrapper.append(trigger,menu);
+  select.insertAdjacentElement("afterend",wrapper);
+
+  function close() {
+    wrapper.classList.remove("open");
+    trigger.setAttribute("aria-expanded","false");
+  }
+  function refresh() {
+    const selected = [...select.options].find(option => option.value === select.value) || select.options[0];
+    label.textContent = selected ? selected.textContent : "";
+    menu.innerHTML = "";
+    [...select.options].forEach(option => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "theme-select-option";
+      item.setAttribute("role","option");
+      item.setAttribute("aria-selected",String(option.value === select.value));
+      const name = document.createElement("span");
+      name.textContent = option.textContent;
+      const check = document.createElement("span");
+      check.className = "option-check";
+      check.textContent = "✓";
+      check.setAttribute("aria-hidden","true");
+      item.append(name,check);
+      item.addEventListener("click",() => {
+        select.value = option.value;
+        select.dispatchEvent(new Event("change",{bubbles:true}));
+        refresh();
+        close();
+        trigger.focus();
+      });
+      menu.append(item);
+    });
+  }
+  trigger.addEventListener("click",() => {
+    const opening = !wrapper.classList.contains("open");
+    document.querySelectorAll(".theme-select.open").forEach(node => {
+      node.classList.remove("open");
+      node.querySelector(".theme-select-trigger")?.setAttribute("aria-expanded","false");
+    });
+    wrapper.classList.toggle("open",opening);
+    trigger.setAttribute("aria-expanded",String(opening));
+  });
+  trigger.addEventListener("keydown",event => {
+    if (event.key === "Escape") close();
+    if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      wrapper.classList.add("open");
+      trigger.setAttribute("aria-expanded","true");
+      menu.querySelector(".theme-select-option")?.focus();
+    }
+  });
+  menu.addEventListener("keydown",event => {
+    if (event.key === "Escape") { close(); trigger.focus(); }
+  });
+  select.addEventListener("change",refresh);
+  document.addEventListener("click",event => { if (!wrapper.contains(event.target)) close(); });
+  refresh();
+  select._refreshThemeSelect = refresh;
+}
+function refreshThemeSelect(select) {
+  select?._refreshThemeSelect?.();
+}
+
 function updateCategoryOptions() {
   const select = $("#categoryFilter");
   const selected = select.value || "all";
   const categories = [...new Set(tasks.map(task => task.category).filter(Boolean))].sort((a,b) => a.localeCompare(b));
   select.innerHTML = '<option value="all">All categories</option>' + categories.map(category => `<option value="${escapeHTML(category)}">${escapeHTML(category)}</option>`).join("");
   select.value = categories.includes(selected) ? selected : "all";
+  refreshThemeSelect(select);
 }
 function clearFilters() {
   activeFilter = "all";
   $("#searchInput").value = "";
   $("#categoryFilter").value = "all";
   $("#sortSelect").value = "nearest";
+  refreshThemeSelect($("#sortSelect"));
   document.querySelectorAll(".filter").forEach(item => item.classList.toggle("active", item.dataset.filter === "all"));
   render();
   showToast("Filters and sorting reset.");
@@ -770,6 +861,8 @@ document.querySelectorAll(".filter").forEach(button => button.addEventListener("
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("Service worker registration failed:", err)));
 }
+setupThemeSelect($("#sortSelect"));
+setupThemeSelect($("#categoryFilter"));
 updateNotificationButton();
 updatePickerDisplays();
 setView("list");

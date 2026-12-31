@@ -98,3 +98,10 @@ Existing tasks are not migrated or overwritten by this update. New server fields
 - Corrected the hour dial layout so 12 sits at the top centre, followed clockwise by 1 through 11.
 - Kept the minute dial positions unchanged, with 00 at the top and five-minute increments clockwise.
 - Added breathing room between the active green status dot and the “Counting down” label.
+
+
+## v1.5.5 themed filter dropdowns
+
+- Replaced the Android native filter popups for Sort by and Category with custom accessible dropdown menus.
+- Dropdown surfaces, text, selected states, borders, and hover/focus states follow the app's light/dark theme.
+- Existing filter values and sorting/category logic remain backed by the original select controls.
