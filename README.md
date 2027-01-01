@@ -114,3 +114,11 @@ Existing tasks are not migrated or overwritten by this update. New server fields
 - Sort icons distinguish deadline order, creation recency, and alphabetical sorting.
 - Category icons distinguish All categories, College, Personal, Other, and custom categories.
 - Icons use existing theme tokens and preserve the current filtering and sorting behaviour.
+
+
+## v1.5.7 – Overdue Timer & UI Polish
+
+- Increased custom dropdown option text weight slightly for improved readability.
+- Added a compact elapsed-time counter beside the Overdue status (days, hours, minutes, seconds).
+- Added a subtle animated orange dot for overdue tasks; respects reduced-motion preferences.
+- Completed tasks do not show the overdue timer or indicator.

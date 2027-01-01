@@ -30,7 +30,7 @@ function updateLiveClock() {
   }).format(now);
 }
 applyTheme(localStorage.getItem("countdown-manager.theme") || "light");
-const APP_VERSION = document.querySelector('meta[name="app-version"]')?.content || "1.5.3";
+const APP_VERSION = document.querySelector('meta[name="app-version"]')?.content || "1.5.7";
 const splashVersion = document.getElementById("splashVersion");
 if (splashVersion) splashVersion.textContent = `v${APP_VERSION}`;
 updateLiveClock();
@@ -230,12 +230,25 @@ function countdownMarkup(task) {
       `<div class="time-unit"><strong>${pad(value)}</strong><span>${label}</span></div>`).join("")}
   </div>`;
 }
+function overdueElapsedText(task, now = Date.now()) {
+  const elapsedSeconds = Math.max(0, Math.floor((now - targetDate(task).getTime()) / 1000));
+  const days = Math.floor(elapsedSeconds / 86400);
+  const hours = Math.floor((elapsedSeconds % 86400) / 3600);
+  const minutes = Math.floor((elapsedSeconds % 3600) / 60);
+  const seconds = elapsedSeconds % 60;
+  return `${days}d ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+}
 function updateCountdownDisplays() {
   const now = Date.now();
   document.querySelectorAll(".task-card[data-task-id]").forEach(card => {
     const task = tasks.find(item => String(item.id) === card.dataset.taskId);
     if (!task || task.completed) return;
-    if (targetDate(task).getTime() <= now) return;
+    const deadline = targetDate(task).getTime();
+    if (deadline <= now) {
+      const timer = card.querySelector(".overdue-elapsed");
+      if (timer) timer.textContent = overdueElapsedText(task, now);
+      return;
+    }
     const countdown = card.querySelector(".countdown");
     if (countdown) countdown.outerHTML = countdownMarkup(task);
   });
@@ -445,7 +458,7 @@ function render() {
       <p class="deadline">◷ &nbsp;${escapeHTML(date)}</p>
       ${task.completed ? `<p class="completed-label">✓ &nbsp;Task marked as completed</p>` : overdue ? `<p class="overdue-label">! &nbsp;Deadline passed — mark complete when finished</p>` : countdownMarkup(task)}
       <div class="task-footer">
-        <span class="status ${overdue ? "overdue-status" : ""}">${task.completed ? "Completed" : overdue ? "Overdue" : '<span class="active-status-dot" aria-hidden="true"></span><span>Counting down</span>'}</span>
+        <span class="status ${overdue ? "overdue-status" : ""}">${task.completed ? "Completed" : overdue ? `<span class="overdue-status-dot" aria-hidden="true"></span><span>Overdue</span><span class="overdue-elapsed">${overdueElapsedText(task, now)}</span>` : '<span class="active-status-dot" aria-hidden="true"></span><span>Counting down</span>'}</span>
         <div class="task-actions">
           <button class="small-action" data-action="toggle-complete" data-id="${escapeHTML(task.id)}" type="button">${task.completed ? "Reopen" : "Mark complete"}</button>
           ${!task.completed ? `<button class="small-action" data-action="edit" data-id="${escapeHTML(task.id)}" type="button">Edit</button>` : ""}

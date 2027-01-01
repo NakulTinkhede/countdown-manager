@@ -339,7 +339,7 @@ body.splash-active .app-shell{visibility:hidden}
 .theme-select-option{
   display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
   min-height:42px;padding:8px 10px;border:0;border-radius:8px;
-  background:transparent;color:var(--ink);font:500 11px 'DM Sans',sans-serif;text-align:left;cursor:pointer;
+  background:transparent;color:var(--ink);font:600 11px 'DM Sans',sans-serif;text-align:left;cursor:pointer;
 }
 .theme-select-option:hover{background:var(--soft)}
 .theme-select-option[aria-selected="true"]{background:var(--soft);color:var(--purple);font-weight:700}
@@ -348,3 +348,14 @@ body.splash-active .app-shell{visibility:hidden}
 :root[data-theme="dark"] .theme-select-menu{box-shadow:0 14px 34px rgba(0,0,0,.48)}
 @media(max-width:600px){.theme-select{max-width:none;width:100%}}
 @media(prefers-reduced-motion:reduce){.theme-select-trigger,.theme-select-menu,.theme-select-trigger .theme-select-chevron{transition:none}}
+
+/* v1.5.7: compact overdue elapsed timer and animated orange status dot. */
+.overdue-status{display:inline-flex;align-items:center;gap:6px}
+.overdue-status-dot{display:inline-block;width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#f28c28;animation:overdue-status-pulse 1.8s ease-in-out infinite}
+.overdue-elapsed{font-size:10px;font-weight:600;letter-spacing:.1px;color:#d97932;font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:2px}
+:root[data-theme="dark"] .overdue-elapsed{color:#f0a36f}
+@keyframes overdue-status-pulse{
+  0%,100%{opacity:.78;box-shadow:0 0 0 0 rgba(242,140,40,0)}
+  50%{opacity:1;box-shadow:0 0 0 4px rgba(242,140,40,.2)}
+}
+@media(prefers-reduced-motion:reduce){.overdue-status-dot{animation:none;opacity:1;box-shadow:none}}
