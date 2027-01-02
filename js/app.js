@@ -417,6 +417,43 @@ function updateCategoryOptions() {
   select.value = categories.includes(selected) ? selected : "all";
   refreshThemeSelect(select);
 }
+function updateFilterCounts() {
+  const now = Date.now();
+  const today = new Date();
+  const counts = { all: tasks.length, active: 0, today: 0, upcoming: 0, overdue: 0, completed: 0 };
+  tasks.forEach(task => {
+    if (task.completed) { counts.completed++; return; }
+    const date = targetDate(task);
+    const deadline = date.getTime();
+    if (deadline <= now) counts.overdue++;
+    else if (isSameLocalDay(date, today)) counts.today++;
+    else if (date > today) counts.upcoming++;
+    if (deadline > now) counts.active++;
+  });
+  document.querySelectorAll('[data-count-for]').forEach(node => {
+    const count = counts[node.dataset.countFor] || 0;
+    node.textContent = count;
+    node.hidden = count === 0;
+    node.setAttribute('aria-label', `${count} ${count === 1 ? 'task' : 'tasks'}`);
+  });
+}
+
+function animatePillSelection(previousButton, nextButton) {
+  if (!previousButton || !nextButton || previousButton === nextButton ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches || !nextButton.animate) return;
+  const from = previousButton.getBoundingClientRect();
+  const to = nextButton.getBoundingClientRect();
+  if (!from.width || !to.width) return;
+  const dx = from.left - to.left;
+  const dy = from.top - to.top;
+  const sx = from.width / to.width;
+  const sy = from.height / to.height;
+  nextButton.animate([
+    { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
+    { transform: 'translate(0, 0) scale(1, 1)' }
+  ], { duration: 260, easing: 'cubic-bezier(.22,.8,.25,1)' });
+}
+
 function clearFilters() {
   activeFilter = "all";
   $("#searchInput").value = "";
@@ -439,6 +476,7 @@ function render() {
     return d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth() && d.getDate() === today.getDate();
   }).length;
   updateLiveClock();
+  updateFilterCounts();
 
   updateCategoryOptions();
   const visible = getVisibleTasks();
@@ -682,6 +720,7 @@ function renderCalendar() {
   }).join("") : '<p class="calendar-no-tasks">No tasks for this date. Add a countdown to plan this day.</p>';
 }
 function setView(view) {
+  const previousViewButton = document.querySelector(".view-button.active");
   currentView = view;
   const calendar = view === "calendar";
   $("#calendarView").hidden = !calendar;
@@ -691,6 +730,7 @@ function setView(view) {
   $("#calendarViewButton").classList.toggle("active",calendar);
   $("#listViewButton").setAttribute("aria-pressed",String(!calendar));
   $("#calendarViewButton").setAttribute("aria-pressed",String(calendar));
+  animatePillSelection(previousViewButton, calendar ? $("#calendarViewButton") : $("#listViewButton"));
   $("#selectionModeButton").hidden = calendar;
   $("#bulkToolbar").hidden = calendar || !selectionMode;
   if(calendar) renderCalendar();
@@ -901,8 +941,10 @@ $("#sortSelect").addEventListener("change", render);
 $("#categoryFilter").addEventListener("change", render);
 $("#clearFiltersButton").addEventListener("click", clearFilters);
 document.querySelectorAll(".filter").forEach(button => button.addEventListener("click", () => {
+  const previous = document.querySelector(".filter.active");
   activeFilter = button.dataset.filter;
   document.querySelectorAll(".filter").forEach(item => item.classList.toggle("active", item === button));
+  animatePillSelection(previous, button);
   render();
 }));
 

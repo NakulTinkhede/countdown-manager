@@ -86,12 +86,12 @@
         </div>
         <div class="toolbar">
           <div class="filter-tabs" role="group" aria-label="Filter tasks">
-            <button class="filter active" data-filter="all" type="button">All</button>
-            <button class="filter" data-filter="active" type="button">Active</button>
-            <button class="filter" data-filter="today" type="button">Due today</button>
-            <button class="filter" data-filter="upcoming" type="button">Upcoming</button>
-            <button class="filter" data-filter="overdue" type="button">Overdue</button>
-            <button class="filter" data-filter="completed" type="button">Completed</button>
+            <button class="filter active" data-filter="all" type="button"><span class="filter-count" data-count-for="all" aria-label="0 tasks">0</span><span class="filter-label">All</span></button>
+            <button class="filter" data-filter="active" type="button"><span class="filter-count" data-count-for="active" aria-label="0 tasks">0</span><span class="filter-label">Active</span></button>
+            <button class="filter" data-filter="today" type="button"><span class="filter-count" data-count-for="today" aria-label="0 tasks">0</span><span class="filter-label">Due today</span></button>
+            <button class="filter" data-filter="upcoming" type="button"><span class="filter-count" data-count-for="upcoming" aria-label="0 tasks">0</span><span class="filter-label">Upcoming</span></button>
+            <button class="filter" data-filter="overdue" type="button"><span class="filter-count" data-count-for="overdue" aria-label="0 tasks">0</span><span class="filter-label">Overdue</span></button>
+            <button class="filter" data-filter="completed" type="button"><span class="filter-count" data-count-for="completed" aria-label="0 tasks">0</span><span class="filter-label">Completed</span></button>
           </div>
           <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Search tasks..." aria-label="Search tasks"></label>
         </div>
@@ -147,7 +147,7 @@
       </section>
     </main>
 
-    <footer><span>Made to make every moment count.</span><span>Countdown Manager <b>•</b> v1.5.7</span></footer>
+    <footer><span>Made to make every moment count.</span><span>Countdown Manager <b>•</b> v1.5.8</span></footer>
   </div>
 
   <dialog id="taskDialog" class="task-dialog">

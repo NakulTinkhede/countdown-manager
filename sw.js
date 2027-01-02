@@ -1,4 +1,4 @@
-const CACHE_NAME = "countdown-manager-v157";
+const CACHE_NAME = "countdown-manager-v158";
 const APP_SHELL = [
   "./", "./index.html", "./css/style.css?v=1.5.7", "./js/app.js", "./js/firebase-cloud.js",
   "./manifest.json", "./assets/icons/icon-192.png", "./assets/icons/icon-512.png"
